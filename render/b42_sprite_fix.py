@@ -4,13 +4,17 @@ pzdataspec (v1.12.251, "supports up to 42.22") maps save-chunk sprite IDs as
 110000 + tileset*1000 + index for newtiledefinitions, and 512*512*file + ...
 for the other files. Saves written by the 42.23 server use instead
 
-    id = (file_no - 1) << 20 | (tileset_number - 1) << 10 | index
+    id = (file_no - 1) << 20 | (tileset_number - 1) << bits | index
 
-Checked against ~28,000 squares of a 42.23 multiplayer save versus the base map
-(see docs/images/save-overlay-fix-compare.png). Erosion plants and jumbo trees use
-indexes past the count a sheet declares, so every slot 0..1023 gets a name.
-Jumbo trees: jumbo_trees_big.tiles is file 3; jumbo_trees.tiles is file 3 with
-its tileset numbers offset by 512.
+where bits is 10 for newtiledefinitions (file 1) and 9 for the other files.
+File 1 was checked against ~28,000 squares of a 42.23 multiplayer save versus the
+base map (see docs/images/save-overlay-fix-compare.png). For files 2 and 3 (erosion
+grass, bushes, plants and trees) 9 bits is the only layout under which every
+sprite in that save has a texture; with 10 bits only 16% and 38% did, and grass
+and trees went missing from the overlay. Files 4 and 5 did not occur in that save.
+Every slot of a sheet gets a name, because erosion uses indexes past the count a
+sheet declares. Jumbo trees: jumbo_trees_big.tiles is file 3; jumbo_trees.tiles
+is file 3 with its tileset numbers offset by 512 (in 10-bit terms).
 
 Usage (same arguments as main.py):  python b42_sprite_fix.py -c conf.yaml render save_top
 Set B42_SPRITE_FIX=0 to run the stock mapping.
@@ -22,7 +26,9 @@ import sys
 PZMAP = "/opt/pzmap2dzi"
 LIB = os.environ.get("PZDATASPEC_LIB", "/work/lib")  # <output_root>/lib, where main.py caches pzdataspec
 
-FILES = [  # (file_no, tile definition file, tileset number offset)
+INDEX_BITS = {1: 10}  # bits for the tile index per file; every other file uses 9
+
+FILES = [  # (file_no, tile definition file, tileset number offset, in 10-bit terms)
     (1, "newtiledefinitions.tiles", 0),
     (2, "tiledefinitions_erosion.tiles", 0),
     (3, "jumbo_trees_big.tiles", 0),
@@ -52,10 +58,12 @@ def install():
             if not os.path.isfile(path):
                 print(f"[b42-sprite-fix] missing {path}")
                 continue
+            bits = INDEX_BITS.get(file_no, 9)
             for sheet in TileDef.parse_file(path).tile_sheets:
                 sheet_name = decode_str_value(sheet.name, "utf-8").strip()
-                base = ((file_no - 1) << 20) + ((int(sheet.tileset_number) + offset - 1) << 10)
-                for i in range(1024):
+                tsn = int(sheet.tileset_number) + (offset << (10 - bits))
+                base = ((file_no - 1) << 20) + ((tsn - 1) << bits)
+                for i in range(1 << bits):
                     defs[base + i] = f"{sheet_name}_{i}"
         return defs
 
