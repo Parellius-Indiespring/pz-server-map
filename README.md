@@ -1,4 +1,4 @@
-# Project Zomboid Live Map
+# Project Zomboid Server Map
 
 A self-hosted live map for a **Project Zomboid (Build 42) dedicated server**. Your players open
 a web page and see everyone who's online moving around the map in real time, on top of a
