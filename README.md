@@ -39,7 +39,7 @@ detailed isometric (or top-down) render of the world, including what players hav
  │ world save (chunks)   │ ───────────────▶ │ saverender (cron, every 5 min)│  │  │ HTTPS │
  └───────────────────────┘                  │  pzmap2dzi → save overlay     │──┘  └───────┘
                                             └───────────────────────────────┘
-  base map tiles: rendered once with pzmap2dzi on a PC that has the game, copied to map_data/
+  base map tiles: rendered once with pzmap2dzi (on the server or any computer) into map_data/
 ```
 
 - `mods/ServerGPS/`: a server-side Lua mod that writes online players to
@@ -47,8 +47,8 @@ detailed isometric (or top-down) render of the world, including what players hav
 - `service/`: a small Flask app that serves the viewer, the tiles and the player feed. Its
   container is read-only with no capabilities, and it only reads the game's data.
 - `service/static/`: the viewer (plain JavaScript, OpenSeadragon).
-- `render/`: the save-game overlay renderer (pzmap2dzi in a container), including a fix for
-  42.23 saves (`render/b42_sprite_fix.py`).
+- `render/`: pzmap2dzi in a container: renders the base map once and the save-game overlay
+  every few minutes, including a fix for 42.23 saves (`render/b42_sprite_fix.py`).
 - `caddy/`: HTTPS with a certificate from Let's Encrypt via DuckDNS.
 
 More detail: [docs/viewer.md](docs/viewer.md) (viewer, URL options, known issues) and
@@ -58,9 +58,12 @@ More detail: [docs/viewer.md](docs/viewer.md) (viewer, URL options, known issues
 
 - A Linux machine that can read the PZ server's files (the same box, or one with the server's
   folder mounted), with **Docker** and Docker Compose.
-- A **PC with Project Zomboid installed** for the one-time map render, on the same game version
-  as the server. Top view takes about an hour; the isometric view needs 350–400 GB of disk and
-  several hours.
+- A few files from a **full game install** on the same version as the server (texture packs and
+  tile definitions): a dedicated server doesn't ship them. Copy them from any computer with the
+  game, or download the client with SteamCMD.
+- Time and disk for the one-time map render, which can run on the server itself: the top view
+  takes about an hour and under 1 GB; the optional isometric view needs 350–400 GB and several
+  hours.
 - For access from outside your home: a domain name pointing at your home IP (free from
   [DuckDNS](https://www.duckdns.org)) and a **port forward** on your router.
 
@@ -71,8 +74,9 @@ Tested with Build 42.23 on the vanilla map (Muldraugh, KY).
 ### 1. Get the code
 
 ```
-git clone --recurse-submodules https://github.com/Parellius-Indiespring/pz-server-map.git server-live-map
-cd server-live-map
+git clone --recurse-submodules https://github.com/Parellius-Indiespring/pz-server-map.git
+cd pz-server-map
+mkdir -p map_data pz_client/texturepacks render_work   # data folders, kept out of git
 ```
 
 `vendor/pzmap2dzi` is a submodule pinned to the pzmap2dzi version this was tested with.
@@ -93,12 +97,7 @@ hide invisible players, include faction names.
 
 Check the output any time with `python3 tools/check_players_json.py <path>/players.json`.
 
-### 3. Render the map tiles
-
-Follow [docs/rendering-map-tiles.md](docs/rendering-map-tiles.md): render on the PC, copy the
-output into `map_data/`, and copy a few game files into `pz_client/` for the save overlay.
-
-### 4. Configure
+### 3. Configure
 
 ```
 cp .env.example .env
@@ -125,6 +124,14 @@ The paths above match a Pterodactyl-style install, where the server's home folde
 Not using DuckDNS? Edit `caddy/Caddyfile`: replace the `tls { dns duckdns ... }` block to suit
 your DNS provider, or remove it and let Caddy get a certificate on ports 80/443.
 
+### 4. Render the map tiles
+
+Follow [docs/rendering-map-tiles.md](docs/rendering-map-tiles.md):
+
+1. Copy a few files from a game install into `pz_client/`. The save overlay needs them too.
+2. Render the base map, either on the server with one Docker command or on any computer
+   with the game installed. The tiles end up in `map_data/`.
+
 ### 5. Start it
 
 ```
@@ -146,7 +153,7 @@ Then add it to cron (`crontab -e`) to run every 5 minutes. It only renders when 
 changed, and it's niced and capped at 6 CPUs / 8 GB RAM so the game server keeps priority:
 
 ```
-*/5 * * * * cd /path/to/server-live-map && docker compose --profile render run --rm -T saverender >> render_work/save-render.log 2>&1
+*/5 * * * * cd /path/to/pz-server-map && docker compose --profile render run --rm -T saverender >> render_work/save-render.log 2>&1
 ```
 
 The game writes chunks at each world save (`SaveWorldEveryMinutes`), so new builds show up a

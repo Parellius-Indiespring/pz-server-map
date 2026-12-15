@@ -1,7 +1,7 @@
 # Generated from pzmap2dzi's conf/conf.yaml for the server-side save render.
 # Paths are container paths (see docker-compose.yml, service 'saverender').
-# render_conf is otherwise upstream's, so tile geometry matches the base
-# render done on the gaming PC with the stock config.
+# render_conf is otherwise upstream's, so tiles match a render made with the
+# stock config on any other machine.
 
 pz_root: |- # project zomboid game folder
     /pz

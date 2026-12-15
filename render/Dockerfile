@@ -12,6 +12,7 @@ RUN grep -v -E '^(pynput|backports)' /opt/pzmap2dzi/requirements.txt > /tmp/req.
     && pip install --no-cache-dir -r /tmp/req.txt && rm /tmp/req.txt
 COPY render/conf.yaml /opt/pzmap2dzi/conf/conf.yaml
 COPY render/run-save-render.sh /usr/local/bin/run-save-render
+COPY render/render-map.sh /usr/local/bin/render-map
 # 42.23 saves use a different sprite-ID numbering than pzdataspec expects.
 COPY render/b42_sprite_fix.py /opt/b42_sprite_fix.py
 WORKDIR /opt/pzmap2dzi
