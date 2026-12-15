@@ -1,6 +1,6 @@
 name=ServerGPS
 id=ServerGPS
 author=Parellius-Indiespring
-description=Server-only. Writes online player positions to Zomboid/Lua/servergps/players.json for a self-hosted live map. Players' positions become visible to whoever can view that map.
+description=Server-only. Writes online player positions to Zomboid/mod_storage/servergps/servergps/players.json for a self-hosted live map. Players' positions become visible to whoever can view that map.
 poster=poster.png
 icon=icon.png

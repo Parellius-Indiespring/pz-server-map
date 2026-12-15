@@ -1,5 +1,7 @@
--- ServerGPS: writes online player positions to Zomboid/Lua/servergps/players.json
+-- ServerGPS: writes online player positions to servergps/players.json
 -- for a self-hosted live map. Server-only; does nothing on clients.
+-- Current Build 42 (seen on 42.23) puts it in Zomboid/mod_storage/servergps/servergps/players.json;
+-- older builds used Zomboid/Lua/servergps/players.json.
 --
 -- Schema (v1):
 -- {"v":1,"session":"<server start ms>","server":"<name>","t":<ms>,"interval":<ms>,
@@ -203,4 +205,4 @@ local function onTick()
 end
 
 Events.OnTick.Add(onTick)
-log("loaded; session " .. G.session .. ", writing Zomboid/Lua/" .. G.FILE, true)
+log("loaded; session " .. G.session .. ", writing " .. G.FILE .. " (Zomboid/mod_storage/servergps/ on current Build 42)", true)
