@@ -180,6 +180,9 @@ community. ServerGPS can hide admins and invisible players.
 ## Credits and licences
 
 - This project: MIT (see [LICENSE](LICENSE)).
+- Inspired by [projectzomboidmap.com](https://projectzomboidmap.com) and its "GPS Cross-Device"
+  mod ([Workshop 3793289804](https://steamcommunity.com/sharedfiles/filedetails/?id=3793289804)).
+  No code or assets from either are used here; ServerGPS and the viewer were written for this project.
 - [pzmap2dzi](https://github.com/cff29546/pzmap2dzi) by Min Xiang (MIT) renders the tiles and the
   save overlay; its save parser, pzdataspec, is downloaded at render time.
 - [OpenSeadragon](https://openseadragon.github.io) (BSD-3-Clause), vendored with pzmap2dzi's
