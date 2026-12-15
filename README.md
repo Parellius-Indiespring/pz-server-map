@@ -43,7 +43,7 @@ detailed isometric (or top-down) render of the world, including what players hav
 ```
 
 - `mods/ServerGPS/`: a server-side Lua mod that writes online players to
-  `Zomboid/Lua/servergps/players.json`.
+  `Zomboid/mod_storage/servergps/servergps/players.json` (`Zomboid/Lua/servergps/players.json` on older builds).
 - `service/`: a small Flask app that serves the viewer, the tiles and the player feed. Its
   container is read-only with no capabilities, and it only reads the game's data.
 - `service/static/`: the viewer (plain JavaScript, OpenSeadragon).
@@ -85,7 +85,10 @@ mkdir -p map_data pz_client/texturepacks render_work   # data folders, kept out 
 
 Copy `mods/ServerGPS` into the server's mods folder (`Zomboid/mods/ServerGPS`), add `ServerGPS`
 to the `Mods=` line in your server's `.ini` (for example `Zomboid/Server/servertest.ini`) and
-restart the server. Within a few seconds `Zomboid/Lua/servergps/players.json` appears.
+restart the server. Within a few seconds `players.json` appears in
+`Zomboid/mod_storage/servergps/servergps/`. Current Build 42 releases (seen on 42.23) put it there;
+older builds wrote it to `Zomboid/Lua/servergps/` instead. The server log line
+`[ServerGPS] loaded` confirms the mod is running.
 
 > **Check this on your server:** multiplayer servers normally require every mod in `Mods=` on
 > each player's game too, and players only get a mod automatically when it is on the Steam
@@ -111,7 +114,7 @@ Fill in `.env`:
 | `LIVEMAP_PORT` | Port the map listens on (default 8890) |
 | `DUCKDNS_TOKEN` | Your DuckDNS token, used for the HTTPS certificate |
 | `PZ_SERVER_DIR` | The server's data folder: it should contain `media/maps` and `.cache/Saves` |
-| `PZ_LUA_DIR` | The folder that contains `servergps/` (usually `Zomboid/Lua`) |
+| `PZ_LUA_DIR` | The folder that contains the `servergps/` folder holding `players.json`. On current Build 42 that is `Zomboid/mod_storage/servergps` (`.cache/mod_storage/servergps` on a Pterodactyl-style install); older builds used `Zomboid/Lua` |
 | `PZ_SAVES_DIR` | Optional, if saves aren't in `$PZ_SERVER_DIR/.cache/Saves` (e.g. `~/Zomboid/Saves`) |
 | `SAVE_NAME` | Your server name: `servertest` unless you start the server with `-servername` |
 | `SERVER_TITLE` | Title shown on the map |
