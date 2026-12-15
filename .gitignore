@@ -1,0 +1,23 @@
+# Secrets and local settings
+.env
+
+# Generated or game-derived data (hundreds of GB; rendered from your own game copy)
+map_data/
+pz_client/
+render_work/
+iso_render/
+
+# Local-only material
+workshop/
+ui-reference/
+docs/mockup/
+docs/render-guide-gaming-pc.md
+docs/save-overlay-fix-compare.png
+docs/save-overlay-patched_render.py
+server-tracker-prompt.md
+server-live-map-prompt.zip
+map-preview.jpg
+tools/setup-smb.sh
+
+__pycache__/
+*.pyc

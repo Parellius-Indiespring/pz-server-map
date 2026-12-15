@@ -1,0 +1,98 @@
+# Live map for a Project Zomboid dedicated server. Settings live in .env (see .env.example).
+#   docker compose up -d --build
+# Only Caddy publishes a port (HTTPS). The app container has no published
+# port, a read-only filesystem, no capabilities, and read-only data mounts.
+name: server-live-map
+
+services:
+  livemap:
+    build: ./service
+    restart: unless-stopped
+    environment:
+      PLAYERS_FILE: /data/servergps/players.json
+      TILES_DIR: /data/map
+      SERVER_TITLE: ${SERVER_TITLE:-Project Zomboid Live Map}
+      LIVEMAP_PASSWORD: ${LIVEMAP_PASSWORD:-}
+    volumes:
+      - type: bind
+        source: ${PZ_LUA_DIR}/servergps
+        target: /data/servergps
+        read_only: true
+        bind:
+          create_host_path: false   # never create folders inside the game server's data
+      - type: bind
+        source: ./map_data
+        target: /data/map
+        read_only: true
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    pids_limit: 128
+    networks: [livemap]
+
+  caddy:
+    build: ./caddy
+    restart: unless-stopped
+    depends_on: [livemap]
+    environment:
+      LIVEMAP_DOMAIN: ${LIVEMAP_DOMAIN}
+      LIVEMAP_PORT: ${LIVEMAP_PORT:-8890}
+      DUCKDNS_TOKEN: ${DUCKDNS_TOKEN}
+    ports:
+      - "${LIVEMAP_PORT:-8890}:${LIVEMAP_PORT:-8890}"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    networks: [livemap]
+
+  # Save-game overlay renderer: not a long-running service. Cron runs it:
+  #   docker compose --profile render run --rm -T saverender
+  saverender:
+    profiles: [render]
+    build:
+      context: .
+      dockerfile: render/Dockerfile
+    environment:
+      FORCE: ${FORCE:-0}
+      SAVE_NAME: ${SAVE_NAME:-servertest}
+      RENDER_ISO: ${RENDER_ISO:-0}
+    volumes:
+      # pz_client/ mirrors the game's media/ folder: texture packs and *.tiles
+      # copied from the gaming PC. The map data comes from the server install.
+      - type: bind
+        source: ./pz_client
+        target: /pz/media
+        read_only: true
+      - type: bind
+        source: ${PZ_SERVER_DIR}/media/maps
+        target: /pz/media/maps
+        read_only: true
+      - type: bind
+        source: ${PZ_SAVES_DIR:-${PZ_SERVER_DIR}/.cache/Saves}/Multiplayer/${SAVE_NAME:-servertest}
+        target: /save-live
+        read_only: true
+        bind:
+          create_host_path: false
+      - ./render_work:/work
+      - ./map_data:/work/html/map_data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 6
+    mem_limit: 8g
+    network_mode: bridge   # needs GitHub once, to fetch the save-format parser
+
+networks:
+  livemap:
+
+volumes:
+  caddy_data:
+  caddy_config:

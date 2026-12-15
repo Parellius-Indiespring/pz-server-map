@@ -1,0 +1,28 @@
+{
+	# Pi-hole owns host ports 80/443, so certificates come from the DuckDNS
+	# DNS challenge and the site lives on its own port.
+	auto_https disable_redirects
+	admin off
+}
+
+{$LIVEMAP_DOMAIN}:{$LIVEMAP_PORT} {
+	tls {
+		dns duckdns {env.DUCKDNS_TOKEN}
+		resolvers 1.1.1.1 9.9.9.9
+	}
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	request_body {
+		max_size 1KB
+	}
+	reverse_proxy livemap:8000 {
+		flush_interval -1
+	}
+	log {
+		output stdout
+		format console
+	}
+}

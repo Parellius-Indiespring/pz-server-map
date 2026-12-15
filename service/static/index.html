@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Live Map</title>
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="map"></div>
+<canvas id="overlay"></canvas>
+<div id="edges"></div>
+
+<div id="title" class="ui glass">Live Map</div>
+
+<div id="searchwrap" class="ui">
+  <label id="search" class="glass">
+    <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Search players, towns, streets and places" autocomplete="off" spellcheck="false" aria-label="Search">
+  </label>
+  <div id="results" class="glass" hidden></div>
+</div>
+<button id="menubtn" class="ui glass round" title="Menu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+
+<div id="menu" class="ui glass" hidden>
+  <button class="row" data-act="players">Players <span class="right-meta" id="m-online"></span></button>
+  <button class="row" data-act="followmenu">Follow player… <span class="right-meta">›</span></button>
+  <button class="row" data-act="fit">Fit all players <span class="kbd">F</span></button>
+  <div class="sec">LAYERS</div>
+  <button class="row" data-set="save">Save-game changes <span class="sw"></span></button>
+  <button class="row" data-set="poi">Points of interest <span class="sw"></span></button>
+  <button class="row" data-set="streetNames">Street names <span class="sw"></span></button>
+  <button class="row" data-set="streetLines">Street lines <span class="sw"></span></button>
+  <button class="row" data-set="grid">Cell grid <span class="right-meta"><span class="kbd">G</span><span class="sw"></span></span></button>
+  <button class="row" data-set="zombie">Zombie density <span class="sw"></span></button>
+  <button class="row" data-set="foraging">Foraging zones <span class="sw"></span></button>
+  <button class="row" data-set="rooms">Rooms <span class="sw"></span></button>
+  <button class="row" data-set="basements">Possible basements <span class="sw"></span></button>
+  <button class="row" data-set="players">Players <span class="sw"></span></button>
+  <button class="row" data-set="trails">Player trails <span class="sw"></span></button>
+  <button class="row" data-set="names">Player names <span class="sw"></span></button>
+  <button class="row" data-set="ghosts">Last-seen markers <span class="sw"></span></button>
+  <div class="sec">LABELS</div>
+  <div class="row">Label size
+    <span class="seg" id="labelsize"><button data-v="0.85">A</button><button data-v="1" style="font-weight:800">A</button><button data-v="1.25" style="font-size:15px">A</button></span></div>
+  <button class="row" data-set="imperial">Imperial units (mi) <span class="sw"></span></button>
+  <div class="sec">VIEW</div>
+  <button class="row" data-act="hide">Hide interface <span class="kbd">H</span></button>
+  <button class="row" data-act="fullscreen">Full screen <span class="right-meta"></span></button>
+  <button class="row" data-set="wake" id="m-wake">Keep screen awake <span class="sw"></span></button>
+  <button class="row" data-set="toasts">Join / death notifications <span class="sw"></span></button>
+  <button class="row" data-act="help">Keyboard shortcuts <span class="kbd">?</span></button>
+</div>
+
+<div id="followmenu" class="ui glass pop" hidden></div>
+
+<div id="viewstack" class="ui glass stack">
+  <button class="b" id="viewbtn" disabled title="Isometric view" aria-label="Switch view">
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></button>
+</div>
+<div id="floorstack" class="ui glass stack">
+  <button class="b" id="floorup" title="Floor up (.)" aria-label="Floor up">▴</button>
+  <button class="b" id="floorind" title="Choose floor" aria-label="Choose floor">G</button>
+  <button class="b" id="floordown" title="Floor down (,)" aria-label="Floor down">▾</button>
+</div>
+<div id="floorpick" class="ui glass pop" hidden></div>
+
+<div id="drawstack" class="ui glass stack">
+  <button class="b" id="drawbtn" title="Drawing tools" aria-label="Drawing tools"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>
+  <div class="tools">
+    <span class="sep"></span>
+    <button class="b" id="d-erase" title="Eraser" aria-label="Eraser"><svg class="i" viewBox="0 0 24 24"><path d="m7 21-4-4L14 6l4 4-9 9"/><path d="M7 21h14"/></svg></button>
+    <button class="b" id="d-color" title="Colour" aria-label="Colour"><span class="swatch" id="d-swatch"></span></button>
+    <button class="b" id="d-pen" title="Pen" aria-label="Pen"><svg class="i" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18z"/></svg></button>
+    <span class="sep"></span>
+    <button class="b" id="d-more" title="More" aria-label="More">…</button>
+    <button class="b" id="d-redo" title="Redo" aria-label="Redo"><svg class="i" viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 15-6.7L21 13"/></svg></button>
+    <button class="b" id="d-undo" title="Undo" aria-label="Undo"><svg class="i" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/></svg></button>
+  </div>
+</div>
+<div id="colorpick" class="ui glass pop" hidden></div>
+<div id="drawmore" class="ui glass pop" hidden>
+  <button data-d="export">Export drawings (JSON)</button>
+  <button data-d="import">Import drawings…</button>
+  <button data-d="clear">Clear all drawings</button>
+  <input type="file" id="d-file" accept="application/json,.json" hidden>
+</div>
+
+<div id="zoomstack" class="ui glass stack">
+  <button class="b" id="zoomin" title="Zoom in" aria-label="Zoom in">+</button>
+  <button class="b" id="zoomout" title="Zoom out" aria-label="Zoom out">−</button>
+  <button class="b" id="locate" title="Follow selected player, or fit all players" aria-label="Locate">
+    <svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M20 4 3 11l7 2 2 7z"/></svg></button>
+</div>
+
+<button id="status" class="ui glass keep-mobile"><span class="dot" id="statusdot"></span><span id="statustext">Connecting…</span></button>
+<button id="coords" class="ui glass idle" title="Copy a link to this view"></button>
+
+<div id="panel" class="ui glass" hidden>
+  <div class="grab"></div>
+  <div class="hd">
+    <div><h3>Players</h3><div class="sub"><span class="dot" id="p-dot"></span><span id="p-sub"></span></div></div>
+    <button class="x" id="p-close" aria-label="Close">×</button>
+  </div>
+  <div id="plist"></div>
+</div>
+
+<div id="toasts" class="ui keep"></div>
+<div id="kioskbadge" class="ui keep glass"><span class="dot" id="k-dot"></span><span id="k-text"></span></div>
+
+<div id="help" class="ui glass" hidden>
+  <h3>Keyboard shortcuts</h3>
+  <table>
+    <tr><td><span class="kbd">,</span> <span class="kbd">.</span></td><td>Floor down / up (or Shift + scroll)</td></tr>
+    <tr><td><span class="kbd">G</span></td><td>Cell grid</td></tr>
+    <tr><td><span class="kbd">V</span></td><td>Top / isometric view</td></tr>
+    <tr><td><span class="kbd">H</span></td><td>Hide interface</td></tr>
+    <tr><td><span class="kbd">F</span></td><td>Fit all players</td></tr>
+    <tr><td><span class="kbd">/</span></td><td>Search</td></tr>
+    <tr><td><span class="kbd">1</span>–<span class="kbd">9</span></td><td>Follow the nth player</td></tr>
+    <tr><td><span class="kbd">Esc</span></td><td>Stop following, close panels</td></tr>
+    <tr><td><span class="kbd">?</span></td><td>This help</td></tr>
+  </table>
+  <div class="foot">Kiosk mode: add <code>?kiosk=1</code> (optionally <code>&amp;cycle=20</code> seconds) to the URL.<br>
+  Map rendered with pzmap2dzi (MIT). Viewer uses OpenSeadragon (BSD). <a href="vendor/LICENSE-pzmap2dzi.txt">Licences</a></div>
+</div>
+
+<script src="vendor/openseadragon/openseadragon.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

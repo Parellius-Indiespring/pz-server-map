@@ -1,0 +1,43 @@
+VERSION = 1,
+
+option ServerGPS.Enabled
+{
+	type = boolean,
+	default = true,
+	page = ServerGPS,
+	translation = ServerGPS_Enabled,
+}
+
+option ServerGPS.Interval
+{
+	type = integer,
+	min = 1,
+	max = 10,
+	default = 1,
+	page = ServerGPS,
+	translation = ServerGPS_Interval,
+}
+
+option ServerGPS.HideAdmins
+{
+	type = boolean,
+	default = false,
+	page = ServerGPS,
+	translation = ServerGPS_HideAdmins,
+}
+
+option ServerGPS.HideInvisible
+{
+	type = boolean,
+	default = true,
+	page = ServerGPS,
+	translation = ServerGPS_HideInvisible,
+}
+
+option ServerGPS.IncludeFactions
+{
+	type = boolean,
+	default = true,
+	page = ServerGPS,
+	translation = ServerGPS_IncludeFactions,
+}

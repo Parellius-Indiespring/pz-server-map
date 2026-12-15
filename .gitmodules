@@ -1,0 +1,3 @@
+[submodule "vendor/pzmap2dzi"]
+	path = vendor/pzmap2dzi
+	url = https://github.com/cff29546/pzmap2dzi.git

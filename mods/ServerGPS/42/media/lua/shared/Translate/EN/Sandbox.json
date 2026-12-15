@@ -1,0 +1,18 @@
+{
+	"Sandbox_ServerGPS": "Server GPS (live map)",
+
+	"Sandbox_ServerGPS_Enabled": "Enabled",
+	"Sandbox_ServerGPS_Enabled_tooltip": "Write online player positions to Zomboid/Lua/servergps/players.json for the live map.",
+
+	"Sandbox_ServerGPS_Interval": "Update interval (seconds)",
+	"Sandbox_ServerGPS_Interval_tooltip": "How often positions are written, from 1 to 10 seconds.",
+
+	"Sandbox_ServerGPS_HideAdmins": "Hide staff",
+	"Sandbox_ServerGPS_HideAdmins_tooltip": "Leave players with any staff role (admin, moderator, GM, overseer, observer) off the map.",
+
+	"Sandbox_ServerGPS_HideInvisible": "Hide invisible players",
+	"Sandbox_ServerGPS_HideInvisible_tooltip": "Leave players who are invisible or in ghost mode off the map.",
+
+	"Sandbox_ServerGPS_IncludeFactions": "Include faction names",
+	"Sandbox_ServerGPS_IncludeFactions_tooltip": "Add each player's faction name, so the map can colour players by faction."
+}
