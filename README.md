@@ -1,5 +1,7 @@
 # Project Zomboid Server Map
 
+![ServerGPS: a live player map for Project Zomboid servers](docs/images/banner.jpg)
+
 A self-hosted live map for a **Project Zomboid (Build 42) dedicated server**. Your players open
 a web page and see everyone who's online moving around the map in real time, on top of a
 detailed isometric (or top-down) render of the world, including what players have built.
