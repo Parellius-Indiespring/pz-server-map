@@ -23,6 +23,8 @@ detailed isometric (or top-down) render of the world, including what players hav
 - **Kiosk mode** for a spare screen: `?kiosk=1&cycle=20` cycles through online players.
 - Optional shared password; HTTPS through Caddy.
 
+![A player on a live server, shown at their exact spot and floor with the player list open](docs/images/live-player.jpg)
+
 | Phone | Room outlines in iso |
 |---|---|
 | ![Phone layout](docs/images/phone.jpg) | ![Room outlines line up with the isometric tiles](docs/images/iso-rooms.jpg) |

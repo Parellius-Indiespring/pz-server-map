@@ -1,0 +1,1 @@
+Placeholder so Steam uploads this folder. Build 42 expects every mod to have a common folder.
