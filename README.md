@@ -58,6 +58,34 @@ detailed isometric (or top-down) render of the world, including what players hav
 More detail: [docs/viewer.md](docs/viewer.md) (viewer, URL options, known issues) and
 [docs/rendering-map-tiles.md](docs/rendering-map-tiles.md) (making the map tiles).
 
+### The ServerGPS mod
+
+[ServerGPS](https://steamcommunity.com/sharedfiles/filedetails/?id=3856588242) (Steam Workshop
+ID 3856588242) is the small mod that feeds the live map. Project Zomboid doesn't make player
+positions available to anything outside the game, so ServerGPS runs inside the dedicated server
+and writes them to a file that the map can read. Without it the map still shows the world and
+your bases, but no players.
+
+How it works:
+
+- It runs on the server only and does nothing on players' games. On each server tick it checks
+  whether the update interval has passed (1 second by default), then writes a snapshot of
+  everyone online to `Zomboid/Lua/servergps/players.json`.
+- Each player entry holds their username, character name, position (x, y and floor), facing
+  direction, whether they're dead or in a vehicle, their role and (optionally) their faction.
+  The file also carries the server name and a session ID that changes when the server restarts,
+  so the map can tell a restart apart from players logging off.
+- The livemap service reads that file and pushes updates to everyone's browser as they happen
+  (Server-Sent Events on `/api/stream`). The game can't write the file in one go, so the
+  service expects to catch it half-written now and then and simply reads it again.
+- If a write fails, the mod backs off (for up to a minute) rather than flooding the server log,
+  and logs a line when it recovers.
+- It only reads game state. It doesn't change gameplay, open any network connections or send
+  data anywhere: the map is the only thing that uses the file.
+
+The source is in [`mods/ServerGPS/`](mods/ServerGPS/), and the same mod is published on the
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3856588242).
+
 ## What you need
 
 - A Linux machine that can read the PZ server's files (the same box, or one with the server's
@@ -87,14 +115,18 @@ mkdir -p map_data pz_client/texturepacks render_work   # data folders, kept out 
 
 ### 2. Install the ServerGPS mod on the server
 
-Copy `mods/ServerGPS` into the server's mods folder (`Zomboid/mods/ServerGPS`), add `ServerGPS`
-to the `Mods=` line in your server's `.ini` (for example `Zomboid/Server/servertest.ini`) and
-restart the server. Within a few seconds `Zomboid/Lua/servergps/players.json` appears.
+The easiest way is from the Steam Workshop. In your server's `.ini` (for example
+`Zomboid/Server/servertest.ini`), add `3856588242` to the `WorkshopItems=` line and `ServerGPS`
+to the `Mods=` line, then restart the server. Within a few seconds
+`Zomboid/Lua/servergps/players.json` appears.
 
-> **Check this on your server:** multiplayer servers normally require every mod in `Mods=` on
-> each player's game too, and players only get a mod automatically when it is on the Steam
-> Workshop and listed in `WorkshopItems=`. If players can't join after adding ServerGPS, either
-> publish it to the Workshop or have players install it.
+Multiplayer servers normally expect every mod in `Mods=` to be on each player's game too. Using
+the Workshop version means players download it automatically when they join, so there's nothing
+for them to install.
+
+Alternatively, copy `mods/ServerGPS` from this repository into the server's mods folder
+(`Zomboid/mods/ServerGPS`) and add `ServerGPS` to `Mods=`. If players then can't join, they'll
+need the mod installed too, so the Workshop route is usually simpler.
 
 Sandbox options (page "ServerGPS"): enable/disable, update interval (1–10 s), hide admins,
 hide invisible players, include faction names.
